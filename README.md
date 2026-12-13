@@ -10,7 +10,7 @@ This plugin provides a collection of ESLint rules that help with linting CSS-in-
 ## Requirements
 
 - ESLint 9 or 10
-- Node.js >= 22
+- Node.js >= 24
 
 ## Installation
 

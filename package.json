@@ -28,7 +28,7 @@
   },
   "homepage": "https://github.com/jchiam/eslint-plugin-css-in-js#readme",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "overrides": {
     "brace-expansion": "^5.0.12"
