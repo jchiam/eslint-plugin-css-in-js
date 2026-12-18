@@ -30,6 +30,9 @@
   "engines": {
     "node": ">=24"
   },
+  "dependencies": {
+    "@eslint-community/eslint-utils": "^4.2.0"
+  },
   "devDependencies": {
     "@jchiam/eslint-config": "^8.0.0",
     "@typescript-eslint/rule-tester": "^8.75.0",

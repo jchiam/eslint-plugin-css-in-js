@@ -1,9 +1,9 @@
-import { ESLintUtils, TSESLint, TSESTree, ASTUtils } from '@typescript-eslint/utils';
+import { getPropertyName } from '@eslint-community/eslint-utils';
+import type { TSESLint } from '@typescript-eslint/utils';
+import type { Rule } from 'eslint';
 
 import { cssPropertiesIdxMap } from './concentric-order.js';
 import { griffelShorthandCSSPropertiesSet } from './griffel-shorthands.js';
-
-const createRule = ESLintUtils.RuleCreator(name => `${name}/PLACEHOLDER_README.md`);
 
 export const messageId = 'css-concentric-order';
 
@@ -50,12 +50,12 @@ const ruleFn = (context: TSESLint.RuleContext<string, Array<string>>): TSESLint.
         return;
       }
 
-      if (node.parent?.type === TSESTree.AST_NODE_TYPES.ObjectPattern) {
+      if (node.parent?.type === 'ObjectPattern') {
         return;
       }
 
       const { prevName } = stack;
-      const thisName = ASTUtils.getPropertyName(node);
+      const thisName = getPropertyName(node as Parameters<typeof getPropertyName>[0]) ?? null;
 
       if (thisName !== null) {
         stack.prevName = thisName;
@@ -86,9 +86,9 @@ const ruleFn = (context: TSESLint.RuleContext<string, Array<string>>): TSESLint.
 
       if (
         // checks for SpreadElement -> CallExpression -> MemberExpression
-        node.parent?.type !== TSESTree.AST_NODE_TYPES.MemberExpression ||
-        node.parent.parent?.type !== TSESTree.AST_NODE_TYPES.CallExpression ||
-        node.parent.parent.parent?.type !== TSESTree.AST_NODE_TYPES.SpreadElement ||
+        node.parent?.type !== 'MemberExpression' ||
+        node.parent.parent?.type !== 'CallExpression' ||
+        node.parent.parent.parent?.type !== 'SpreadElement' ||
 
         // checks that Identifier name is one of Griffel shorthand CSS properties
         !griffelShorthandCSSPropertiesSet.has(node.name)
@@ -122,12 +122,15 @@ const ruleFn = (context: TSESLint.RuleContext<string, Array<string>>): TSESLint.
   };
 };
 
-export const rule = createRule({
+// Plain rule object (formerly ESLintUtils.RuleCreator), so the published package
+// has no runtime dependency on @typescript-eslint/utils and its typescript peer.
+const ruleModule = {
   create: ruleFn,
-  name: 'css-concentric-order',
+  defaultOptions: [],
   meta: {
     docs: {
-      description: 'CSS-in-JS properties should follow concentric order.'
+      description: 'CSS-in-JS properties should follow concentric order.',
+      url: 'css-concentric-order/PLACEHOLDER_README.md'
     },
     messages: {
       'css-concentric-order': 'Expected css object key \'{{currentKey}}\' to be before \'{{prevKey}}\'.'
@@ -135,5 +138,9 @@ export const rule = createRule({
     type: 'layout',
     schema: []
   },
-  defaultOptions: []
-});
+  name: 'css-concentric-order'
+} satisfies TSESLint.RuleModule<typeof messageId, []> & { name: string };
+
+// Exported with ESLint's own rule type (eslint is a peer) so the emitted .d.ts
+// does not reference @typescript-eslint/utils either.
+export const rule = ruleModule as unknown as Rule.RuleModule;
